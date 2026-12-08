@@ -1,0 +1,18 @@
+patch:
+  schema_list:
+    - schema: bpm                 # 即 bpm.schema.yaml
+
+  switcher:
+    save_options:
+      - simplification
+      - full_shape
+      - emoji_filter
+      - word_replacement
+    fix_schema_list_order: true   # 固定方案選單順序
+    caption: " "
+    hotkeys:
+      - Control+grave
+
+  # switcher 為獨立 engine，分頁大小讀 default.yaml 的 menu/page_size（非 schema 的同名節點）。
+  # 選單共 6 項（1 方案 + 5 開關），設 6 才不會把最後一項擠到第二頁。
+  menu/page_size: 6

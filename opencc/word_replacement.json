@@ -1,0 +1,16 @@
+{
+	"name": "word_replacement",
+	"segmentation": {
+	  "type": "mmseg",
+	  "dict": {
+		"type": "text",
+		"file": "word_replacement.txt"
+	  }
+	},
+	"conversion_chain": [{
+		"dict": {
+		  "type": "text",
+		  "file": "word_replacement.txt"
+		}
+	}]
+}

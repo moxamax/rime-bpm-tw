@@ -1,0 +1,10 @@
+# 鼠鬚管自動產生或個人資料，不進版控
+.DS_Store
+build/
+*.userdb/
+*.userdb.txt
+installation.yaml
+user.yaml
+sync/
+backup/
+bpm.custom.yaml

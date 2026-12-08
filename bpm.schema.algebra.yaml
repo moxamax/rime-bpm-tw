@@ -1,0 +1,60 @@
+# 本文件為 rime-bpm-tw 的拼字規則設定，是 bpm.schema.yaml 的一部分
+  # 亂序輸入自動重排、聲介韻替換等台式注音輸入行為，由 lua/bpm_reorder_processor.lua 負責
+  # 在 speller 之前實作（見 documents/schema-architecture.md），不再靠 derive 排列組合硬幹。
+  # 本檔 algebra 僅負責：注音↔鍵碼 xlit 對映、破音字多讀音展開、容錯 derive。
+
+algebra:
+  # 將注音詞庫內的注音轉換為 algebra 能支援的 ascii 字元
+  - 'xlit|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|'
+
+  # 支援 bpm 注音詞庫內的破音字格式，以 ; 隔開多音 (格式為 --> 得 ㄉㄜ˙;ㄉㄜˊ)
+  - derive/^(\w+\d);.+$/$1/
+  - derive/^.+;(\w+\d)$/$1/
+  - derive/^.+;(\w+\d);.*$/$1/
+
+  # 常用輕聲字可用一聲 (空白鍵) 快速輸入
+  - derive/^([mdnlg])e5$/${1}e1/                # [ㄇㄉㄋㄌㄍ]ㄜ˙ --> [ㄇㄉㄋㄌㄍ]ㄜˉ
+  - derive/^([mdnl])e5$/${1}1/                  # [ㄇㄉㄋㄌ]ㄜ˙ --> [ㄇㄉㄋㄌ]ˉ
+  - derive/^([m])o5$/${1}o1/                    # [ㄇ]ㄛ˙ --> [ㄇ]ㄛˉ
+  - derive/^([bmnl])a5$/${1}a1/                 # [ㄅㄇㄋㄌ]ㄚ˙ --> [ㄅㄇㄋㄌ]ㄚˉ
+
+  # 注音發音不標準（待實驗，尚未啟用；已放棄者見 git 歷史）
+  # - derive/^([bpmdtnlgkhjqxZCSrzcs])?iG/$1iN/                       # ㄧㄣ ㄧㄥ 不分
+  # - derive/^([bpmdtnlgkhjqxZCSrzcs])?iN/$1iG/                       # ㄧㄣ ㄧㄥ 不分
+  # - derive/^([bpmdtnlgkhjqxZCSrzcs])?N/$1G/                         # ㄣ ㄥ 不分
+  # - derive/^([bpmdtnlgkhjqxZCSrzcs])?N/$1G/                         # ㄥ ㄣ 不分
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcsiuv])([aeN])5$/${1}${2}1/        # ＊[ㄜㄚㄣ]˙ --> ＊[ㄜㄚㄣ]ˉ
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcsiuv])([aeN])5$/${2}${1}1/        # ＊[ㄜㄚㄣ]˙ --> [ㄜㄚㄣ]＊ˉ 亂序輸入
+
+  - derive/^ZN(\d)$/ZI$1/                                             # ㄓㄟ --> ㄓㄣ（ㄓㄟˋ這 為真實讀音，僅四聲可打入）
+  - derive/^la([13])$/lA$1/                                           # ㄌㄞ[ˉˇ] --> ㄌㄚˉ（僅 ㄌㄞˇ攋 可打入）
+
+  - derive/^([bpmfdtnlgkhjqxZCSrzcs])?iM(\d)$/$1iA$2/                 # ＊ㄧㄞ --> ＊ㄧㄢ（僅 ㄧㄞˊ崖 可打入）
+  - derive/^uM([23]$)/uA$1/                                           # ㄨㄞ[ˊˇ] ㄨㄢ[ˊˇ]（僅 ㄨㄞˇ歪 可打入）
+
+# 單音不成字時也能出字
+  - derive/^R2$/R1/                                                   # ㄦˉ --> ㄦˊ
+  - derive/^N1$/N4/                                                   # ㄣˋ --> ㄣˉ
+
+ # 手歪打錯修正（待實驗，尚未啟用；已放棄者見 git 歷史）
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcs])?iM(\d)$/$1oR$2/                 # ＊ㄛㄦ --> ＊ㄧㄢ
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcs])?([iuv])M(\d)$/$1$2R$3/          # ＊ㄦ --> ＊ㄢ
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcs])M(\d)$/$1$2R$3/                  # ＊ㄦ --> ＊ㄢ
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcs])?vE(\d)$/$1EU$2/                 # ＊ㄝㄡ --> ＊ㄩㄝ
+  # - derive/^v([EMNG]\d)$/E$1/                                         # ㄝ[ㄝㄢㄣㄥ] --> ㄩ＊
+  # - derive/^([dtnlgkhZCSrzcs])u([aoeEAIOUMNKG]\d)$/$1e$2/             # ＡㄜＣ --> ＡㄨＣ
+  # - derive/^u([aoAIMNKG]\d)$/e$1/                                     # ㄜＣ --> ㄨＣ
+  # - derive/^([bpmfdtnlgkhjqxZCSrzcs])u([aoeEAIOUMNKG]?\d)$/$1c$2/     # ＊ㄘ＊ --> ＊ㄨ＊
+
+  # 對映實際大千式鍵盤的英數輸入碼
+  - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|'
+
+#######################################################################################################################
+
+preedit_format:
+  # 反轉鍵盤碼 → 內部 ASCII（與 algebra 最後一行 xlit 互逆）
+  - 'xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|'
+  # 反轉內部 ASCII → 注音符號（與 algebra 第一行 xlit 互逆）
+  - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙|'
+  # 音節分隔符 (\\) 換為空白字元（須在 xlit 之後，避免空白與 ˉ 衝突）
+  - 'xform/\\/ '

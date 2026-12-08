@@ -1,0 +1,11 @@
+name: bpm
+version: "2026.02"
+sort: by_weight
+use_preset_vocabulary: false
+
+import_tables:
+  - bpm.dict.base.bpm           # 讓 RIME 組字預覽行為貼近台式注音輸入法，在單字尚未完整輸入完畢前，顯示注音符號
+  - bpm.dict.base.char          # 基礎字庫 - 包含單字注音與字頻
+  - bpm.dict.user.char          # 使用者自定字庫，可自行編輯單字注音
+  - bpm.dict.base.phrase        # 基礎詞庫 - 包含詞頻，僅破音字有注音
+  - bpm.dict.user.phrase        # 使用者自定詞庫，可自行編輯

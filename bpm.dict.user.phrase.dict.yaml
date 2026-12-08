@@ -1,0 +1,8 @@
+# 使用者自訂詞庫，可自行編輯
+# 格式：詞條<Tab>注音<Tab>權重，欄位之間一律用 Tab
+# 本檔案請儲存為 UTF-8 編碼
+---
+name: bpm.dict.user.phrase
+version: ""
+sort: by_weight
+...

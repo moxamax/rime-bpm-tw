@@ -1,0 +1,121 @@
+# 本文件為 rime-bpm-tw 的主設定
+# 修改本文件前建議先閱讀 https://github.com/LEOYoon-Tsaw/Rime_collections/blob/master/Rime_description.md
+#                    https://github.com/rime/home/wiki/CustomizationGuide
+#                    https://github.com/rime/home/wiki/Configuration
+
+schema:
+  schema_id: bpm
+  name: 注音輸入法
+  version: '2026.02'
+  author:
+    - bpm
+  description: |
+    台式注音輸入法規則，支援台灣最常見的標準注音鍵盤 (大千式鍵盤) 。
+    沒有什麼簡拼、反查等炫砲功能，先把輸入體驗做得儘量貼近新注音、酷音等台式輸入法。
+    支援基本的顏文字，可自行擴充 (參見：opencc/emoji_filter.txt)。
+    使用原生注音詞庫，並調整為台灣詞頻。
+
+# Ctrl+` (1左邊那顆鍵) 可叫出 RIME 下列選單
+switches:
+  - name: simplification
+    states: ["繁體", "简体"]
+  - name: full_shape
+    states: ["半型英數", "全型英數"]
+  - name: emoji_filter
+    states: ["開啟顏文字", "關閉顏文字"]
+  - name: ascii_mode
+    states: ["中文", "Aa"]
+    reset: 0                              # 0 = 每次切回鼠鬚管輸入法都會恢復為中文輸入, 1= 切換後保持英數輸入
+  - name: word_replacement
+    states: ["俗字", "正字"]                # 開啟時把俗字轉為正字，如 魯肉→滷肉、份量→分量
+
+engine:
+  processors:
+    - ascii_composer                      # (必要) 處理英數文字與英數輸入切換
+    # - recognizer                        # 與 segmentors/matcher 搭配，處理特定規則輸入碼，如反查、網址、特殊符號等
+    - key_binder                          # (必要) 重新指定按鍵 A 到按鍵 B，如重定義翻頁按鍵、指定快速鍵等
+    - lua_processor@bpm_reorder_processor # 即時重排注音組件為正規順序，並支援聲母韻母替換，以實現注音輸入體驗
+    - speller                             # (必要) 把字母加進輸入碼序列，只接受小寫拉丁字母作爲輸入碼。"algebra" 會在重新部署時自動產生二進位的 "prism"
+    - punctuator                          # (必要) 處理標點符號
+    - selector                            # (必要) 選字處理器，處理選字鍵 (數字或字母) 、上下翻頁鍵等候選詞的選擇方式
+    - navigator                           # (必要) 處理輸入欄內的游標移動
+    - express_editor                      # (必要) 處理空格鍵、enter 鍵、刪除鍵等
+  segmentors:
+    - ascii_segmentor                     # (必要) 攔截英數字符，當符合條件時 (如英數模式) 直接上屛
+    # - matcher                           # 使用 recognizer 中定義的 regex 來匹配輸入碼
+    - abc_segmentor                       # (必要) 替文字輸入碼標記 tag 為 abc
+    - punct_segmentor                     # (必要) 替標點符號標記 tag 為 punct
+    # - fallback_segmentor                # 攔截所有非以上的字元
+  translators:
+    - punct_translator                    # (必要) 把被標記為 punct 的輸入碼，轉換為標點符號
+    - table_translator@bpm.auto-ascii     # 依據指定的字庫轉換為輸出文字 (不會自動學習)
+    # - lua_translator@bpm_preedit_translator # 字庫無關的注音 preedit 提供者，確保組字列始終顯示注音符號
+    - lua_translator@bpm_guarded_translator # 透明包裝主 ScriptTranslator，提供單一學習攔截 seam
+  filters:
+    - simplifier@emoji_filter             # 在候選項顯示顏文字 (利用 opencc)
+    - simplifier@word_replacement         # 將俗字轉為正字，如魯肉 --> 滷肉，可自行編輯，參見 opencc/word_replacement.txt (利用 opencc)
+    - lua_filter@bpm_filter               # 濾除 userdb 混合污染候選（如「ㄙ圓點」）；句組含注音預覽則原樣放行
+    - simplifier                          # (必要) 簡繁用字轉換，即 opencc
+    - uniquifier                          # (必要) 過濾重複的候選字
+
+menu:
+  alternative_select_keys: '1234567890'   # 使用 SHIFT+數字鍵 來選取候選詞條
+  page_size: 6                            # 每頁候選詞條數，最多為 9
+
+simplifier:
+  tips: none                              # 選擇輸出簡體字時，候選詞後方不顯示對應的繁體提示
+
+speller:
+  alphabet: "1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-3467 "
+  initials: "1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-3467"
+  finals: '3467 '
+  delimiter: '\\'
+  use_space: true
+  algebra:
+    __include: bpm.schema.algebra:/algebra
+
+# 注音組字規則
+translator:
+  dictionary: bpm                         # 即字典檔為 bpm.dict.yaml
+  prism: bpm
+  enable_user_dict: true
+  # 不可加 "^[0-9].*"：大千式 ㄅㄉㄓㄚㄞㄢ 在數字鍵，會讓這些開頭的輸入完全不查 userdb
+  disable_user_dict_for_patterns:
+    - "^.{1,2}$"
+  initial_quality: 1
+  preedit_format:
+    __include: bpm.schema.algebra:/preedit_format
+
+# 可在輸入注音時直接使用常用符號
+bpm.auto-ascii:
+  dictionary: ''
+  user_dict: bpm.dict.auto-ascii
+  db_class: stabledb
+  enable_completion: false
+  enable_sentence: false
+  initial_quality: 100
+
+# 標點符號
+punctuator:
+  __include: bpm.schema.punct:/punctuator
+
+# 顏文字
+emoji_filter:
+    option_name: emoji_filter
+    opencc_config: emoji_filter.json
+    tips: none
+
+# 將俗字轉為正字，如魯肉 --> 滷肉，份量 --> 分量
+word_replacement:
+    option_name: word_replacement
+    opencc_config: word_replacement.json
+    tips: none
+
+key_binder:
+  __include: bpm.schema.key:/key_binder
+
+editor:
+  __include: bpm.schema.key:/editor
+
+ascii_composer:
+  __include: bpm.schema.key:/ascii_composer
