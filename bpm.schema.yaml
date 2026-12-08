@@ -32,7 +32,6 @@ switches:
 engine:
   processors:
     - ascii_composer                      # (必要) 處理英數文字與英數輸入切換
-    # - recognizer                        # 與 segmentors/matcher 搭配，處理特定規則輸入碼，如反查、網址、特殊符號等
     - key_binder                          # (必要) 重新指定按鍵 A 到按鍵 B，如重定義翻頁按鍵、指定快速鍵等
     - lua_processor@bpm_reorder_processor # 即時重排注音組件為正規順序，並支援聲母韻母替換，以實現注音輸入體驗
     - speller                             # (必要) 把字母加進輸入碼序列，只接受小寫拉丁字母作爲輸入碼。"algebra" 會在重新部署時自動產生二進位的 "prism"
@@ -42,14 +41,11 @@ engine:
     - express_editor                      # (必要) 處理空格鍵、enter 鍵、刪除鍵等
   segmentors:
     - ascii_segmentor                     # (必要) 攔截英數字符，當符合條件時 (如英數模式) 直接上屛
-    # - matcher                           # 使用 recognizer 中定義的 regex 來匹配輸入碼
     - abc_segmentor                       # (必要) 替文字輸入碼標記 tag 為 abc
     - punct_segmentor                     # (必要) 替標點符號標記 tag 為 punct
-    # - fallback_segmentor                # 攔截所有非以上的字元
   translators:
     - punct_translator                    # (必要) 把被標記為 punct 的輸入碼，轉換為標點符號
     - table_translator@bpm.auto-ascii     # 依據指定的字庫轉換為輸出文字 (不會自動學習)
-    # - lua_translator@bpm_preedit_translator # 字庫無關的注音 preedit 提供者，確保組字列始終顯示注音符號
     - lua_translator@bpm_guarded_translator # 透明包裝主 ScriptTranslator，提供單一學習攔截 seam
   filters:
     - simplifier@emoji_filter             # 在候選項顯示顏文字 (利用 opencc)

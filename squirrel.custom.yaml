@@ -13,7 +13,6 @@ patch:
     label_font_point: 12
     comment_font_point: 12
     base_offset: 0
-    # candidate_format: "%c\u2002%@"
     candidate_format: "[label]\u2002[candidate]\u2002[comment]"
     corner_radius: 6
     border_height: 2
