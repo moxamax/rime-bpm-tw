@@ -2,20 +2,19 @@
 
 給 macOS 鼠鬚管（Squirrel）用的台式注音輸入方案。
 
-目標是讓打字手感盡量接近新注音、酷音這類台灣常見的注音輸入法：大千式鍵盤、自動選字組句、台灣用詞與詞頻。不做簡拼、反查這類進階功能。
+目標是讓打字手感盡量接近新注音、酷音這類台灣常見的注音輸入法：大千式鍵盤、自動選字組句、台灣用詞與詞頻。刻意不做簡拼、反查等功能。
 
 ## 特色
 
-- 標準大千式注音鍵盤，空白鍵是一聲。
 - 打到一半的注音會直接顯示在輸入列，看起來跟一般注音輸入法一樣。
-- 擋掉拼不出字的注音組合（例如 ㄉㄦ），減少打錯。
-- 詞庫以台灣用語整理，約 27 萬條詞彙，破音字詞多有指定讀音。
+- 能擋掉拼不出字的注音組合（例如 ㄉㄦ），貼近新注音等手感，減少誤打。
+- 詞庫以台灣用語整理，約 27 萬條詞彙。
 - 可開關顏文字、俗字轉正字（例如 魯肉→滷肉）、繁簡轉換、全形英數。
 
 ## 需求
 
 - macOS
-- [鼠鬚管 Squirrel](https://rime.im/download/) 1.0 以上（已內建 Lua 支援）
+- [鼠鬚管 Squirrel](https://rime.im/download/) 1.0 以上
 
 ## 安裝
 
@@ -115,5 +114,5 @@ mv ~/Library/Rime.backup ~/Library/Rime
 
 ## 授權
 
-- **詞庫**（`*.dict.yaml`、`bpm.dict.auto-ascii.txt`）：彙整並大幅修改自 [RIME](https://github.com/rime) 與 [新酷音 libchewing](https://github.com/chewing/libchewing) 的詞庫，另外新增了上萬條詞彙。依原始詞庫的授權，以 [LGPL-3.0](COPYING.LESSER) 發布（完整條款另見 [COPYING](COPYING)）。
+- **詞庫**彙整並大幅修改自 [RIME](https://github.com/rime) 與 [新酷音 libchewing](https://github.com/chewing/libchewing) 的詞庫，依原始詞庫的授權，以 [LGPL-3.0](COPYING.LESSER) 發布（完整條款另見 [COPYING](COPYING)）。
 - **其他檔案**（方案設定、Lua、OpenCC 設定）：[MIT](LICENSE)。
